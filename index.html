@@ -185,12 +185,24 @@ main{max-width:1580px;padding:22px clamp(12px,2.5vw,36px) 50px}
 .kpi-total-value small{font-size:11px;color:#8493a6}
 .kpi-breakdown{margin-top:11px;padding-top:9px;border-top:1px solid #e1eaf5}
 .kpi-breakdown-title{font-size:11px;font-weight:800;color:#536b87;margin-bottom:5px}
-.kpi-breakdown-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 8px;align-items:baseline;padding:4px 0;border-bottom:1px solid #edf1f7;font-size:10px;color:#526b87}
-.kpi-breakdown-row span{grid-column:1/-1;font-weight:700;color:#405a78}
-.kpi-breakdown-row strong{font-size:13px;color:#183356}
-.kpi-breakdown-row b{font-size:11px;color:#14764b}
-.kpi-breakdown-row em{font-size:11px;font-style:normal;font-weight:800;color:#183356;text-align:right}
-.kpi-breakdown-row.muted-row b,.kpi-breakdown-row.muted-row em{color:#a65b0a}
+.kpi-breakdown-row{display:grid;grid-template-columns:1fr auto;grid-template-areas:"name name" "rate count" "value value";gap:3px 10px;align-items:center;padding:9px 10px;margin:7px 0;border:1px solid var(--attr-border);border-left:4px solid var(--attr-color);border-radius:9px;background:var(--attr-bg);font-size:11px;color:#526b87}
+.kpi-breakdown-row span{grid-area:name;font-weight:800;color:var(--attr-color);font-size:11px}
+.kpi-breakdown-row strong{grid-area:count;justify-self:end;font-size:13px;color:#183356}
+.kpi-breakdown-row b{grid-area:rate;font-size:21px;line-height:1.05;font-weight:900;color:var(--attr-color);font-variant-numeric:tabular-nums}
+.kpi-breakdown-row em{grid-area:value;font-size:11px;font-style:normal;font-weight:800;color:#526b87;text-align:left}
+/* Attribution colors locked to business meaning: warehouse liability = RED; not warehouse = GREEN; unverified = ORANGE */
+.kpi-breakdown-row.warehouse-row{--attr-color:#c52f3d!important;--attr-bg:#fff0f1!important;--attr-border:#f5c8cc!important;background:#fff0f1!important;border-color:#f5c8cc!important;border-left:4px solid #c52f3d!important}
+.kpi-breakdown-row.warehouse-row span,.kpi-breakdown-row.warehouse-row b{color:#c52f3d!important}
+.kpi-breakdown-row.not-warehouse-row{--attr-color:#14764b!important;--attr-bg:#edf9f2!important;--attr-border:#c8ead5!important;background:#edf9f2!important;border-color:#c8ead5!important;border-left:4px solid #14764b!important}
+.kpi-breakdown-row.not-warehouse-row span,.kpi-breakdown-row.not-warehouse-row b{color:#14764b!important}
+.kpi-breakdown-row.muted-row{--attr-color:#b66a0b!important;--attr-bg:#fff6e9!important;--attr-border:#f3dfbd!important;background:#fff6e9!important;border-color:#f3dfbd!important;border-left:4px solid #b66a0b!important}
+.kpi-breakdown-row.muted-row span,.kpi-breakdown-row.muted-row b,.kpi-breakdown-row.muted-row em{color:#b66a0b!important}
+.kpi-breakdown-row.muted-row b,.kpi-breakdown-row.muted-row em{color:var(--attr-color)}
+.sla-split>div{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:4px!important}
+.sla-split>div strong{order:2!important;font-size:24px!important;line-height:1.05!important}
+.sla-split>div span{order:1!important;font-size:23px!important;line-height:1.05!important;font-weight:900!important;color:#14764b!important}
+.sla-split>div:nth-child(2) span{color:#c52f3d!important}
+.sla-split>div b{order:0!important}
 
 
 .kpi-meter{margin-top:auto!important;position:relative;top:15px}
@@ -359,15 +371,15 @@ const totalProductValue=sum(rs);
 const respondedBreakdown=`
 <div class="kpi-breakdown">
  <div class="kpi-breakdown-title">Responded cases · attribution</div>
- <div class="kpi-breakdown-row"><span>Warehouse Attributed</span><strong>${num(warehouse.length)}</strong><b>${pct(warehouse.length,resp.length)}</b><em>${money(sum(warehouse))}</em></div>
- <div class="kpi-breakdown-row"><span>Not Warehouse Attributed</span><strong>${num(correct.length)}</strong><b>${pct(correct.length,resp.length)}</b><em>${money(sum(correct))}</em></div>
- ${unverifiedResp.length?`<div class="kpi-breakdown-row muted-row"><span>Outcome Not Verified</span><strong>${num(unverifiedResp.length)}</strong><b>${pct(unverifiedResp.length,resp.length)}</b><em>${money(sum(unverifiedResp))}</em></div>`:''}
+ <div class="kpi-breakdown-row warehouse-row"><span>Warehouse Attributed</span><b>${pct(warehouse.length,resp.length)}</b><strong>${num(warehouse.length)} cases</strong><em>${money(sum(warehouse))}</em></div>
+ <div class="kpi-breakdown-row not-warehouse-row"><span>Not Warehouse Attributed</span><b>${pct(correct.length,resp.length)}</b><strong>${num(correct.length)} cases</strong><em>${money(sum(correct))}</em></div>
+ ${unverifiedResp.length?`<div class="kpi-breakdown-row muted-row"><span>Outcome Not Verified</span><b>${pct(unverifiedResp.length,resp.length)}</b><strong>${num(unverifiedResp.length)} cases</strong><em>${money(sum(unverifiedResp))}</em></div>`:''}
 </div>`;
 $('kpis').innerHTML=[
 ['Total Emails','100%',num(rs.length),'Emails received','blue',100,`<div class="kpi-total-value"><span>Total recorded product value</span><strong>${money(totalProductValue)}</strong>${moneyNote(rs)?`<small>${moneyNote(rs)}</small>`:''}</div>`],
 ['Responded',pct(resp.length,rs.length),num(resp.length),'Emails responded','green',rs.length?100*resp.length/rs.length:0,respondedBreakdown],
 ['Out Reviewed',pct(not.length,rs.length),num(not.length),'Emails in Out Reviewed','red',rs.length?100*not.length/rs.length:0,`<div class="age-details"><span><b>Oldest email:</b> ${notAges.oldest}</span><span><b>Average age:</b> ${notAges.average}</span>${notAges.dated<notAges.total?`<span class="age-muted">Age calculated for ${notAges.dated} of ${notAges.total} emails with a received date</span>`:''}</div>`],
-['SLA · 48 Hours',pct(slaMet,slaEligible.length),num(slaMet),`Within SLA · ${num(slaMet)} cases`, 'orange',slaEligible.length?100*slaMet/slaEligible.length:0,`<div class="sla-split"><div><b>Within SLA</b><strong>${num(slaMet)}</strong><span>${pct(slaMet,slaEligible.length)}</span></div><div><b>Outside SLA</b><strong>${num(slaOutside)}</strong><span>${pct(slaOutside,slaEligible.length)}</span></div><small>Based on ${num(slaEligible.length)} responded cases with both received and reviewed dates.</small></div>`]
+['SLA · 48 Hours',pct(slaMet,slaEligible.length),num(slaMet),`Within SLA · ${num(slaMet)} cases`, 'orange',slaEligible.length?100*slaMet/slaEligible.length:0,`<div class="sla-split"><div><b>Within SLA</b><span>${pct(slaMet,slaEligible.length)}</span><strong>${num(slaMet)} Responded</strong></div><div><b>Outside SLA</b><span>${pct(slaOutside,slaEligible.length)}</span><strong>${num(slaOutside)} Responded</strong></div><small>Based on ${num(slaEligible.length)} responded cases with both received and reviewed dates.</small></div>`]
 ].map(([label,rate,count,note,color,meter,extra],i)=>`<div class="kpi ${color}" style="--card-i:${i}" tabindex="0"><div class="kpi-head"><span class="label">${label}</span></div><div class="kpi-stats"><div class="value">${rate}</div></div>${i===3?extra:`<div class="kpi-count"><strong>${count}</strong><span>${note}</span></div>${extra}`}<div class="kpi-meter"><span style="width:${meter}%"></span></div></div>`).join('');
 let mom=monthComparison();let responseCard=$('kpis').children[1];if(responseCard){let el=document.createElement('div');el.className='mom '+mom.tone;el.textContent=mom.html;responseCard.appendChild(el)}
 $('respBase').textContent=`Base: ${num(resp.length)} responded emails = 100% · Each bar shows its share of responded emails`;
@@ -528,4 +540,44 @@ setInterval(()=>{if(!localWorkbookReady)loadPublicReport()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!localWorkbookReady)loadPublicReport()});
 const originalUpload=$('upload').onchange;
 $('upload').onchange=async e=>{if(e.target.files[0]){await load(e.target.files[0]);localWorkbookReady=!!lastFile;$('publishLive').disabled=!authService?.currentUser||!localWorkbookReady;}};
-</script></body></html>
+</script>
+<style id="all-dashboard-sections-toggle-style">
+.dashboard-section-toggle{margin:0 0 18px;border:1px solid #e1e9f4;border-radius:14px;background:#fff;box-shadow:0 4px 16px #12376808;overflow:hidden}
+.dashboard-section-toggle>.dashboard-section-summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 19px;cursor:pointer;background:linear-gradient(110deg,#f5f9ff,#fff);color:#0c2b57}
+.dashboard-section-toggle>.dashboard-section-summary::-webkit-details-marker{display:none}
+.dashboard-section-toggle>.dashboard-section-summary h2{margin:0;font-size:19px;color:#0c2b57}
+.dashboard-section-toggle>.dashboard-section-summary .hint{margin:5px 0 0}
+.dashboard-section-toggle>.dashboard-section-summary:after{content:'＋';flex:0 0 auto;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#eaf3ff;color:#0875ed;font-size:20px;font-weight:800}
+.dashboard-section-toggle[open]>.dashboard-section-summary{border-bottom:1px solid #e5edf7;background:#f8fbff}
+.dashboard-section-toggle[open]>.dashboard-section-summary:after{content:'−'}
+.dashboard-section-toggle>.dashboard-section-content{padding:18px}
+@media(max-width:700px){.dashboard-section-toggle>.dashboard-section-summary{padding:14px}.dashboard-section-toggle>.dashboard-section-summary h2{font-size:16px}.dashboard-section-toggle>.dashboard-section-content{padding:12px}}
+</style>
+<script id="all-dashboard-sections-toggle-script">
+(()=>{
+ const sectionNodes=[...document.querySelectorAll('main section.section')];
+ sectionNodes.forEach((section,index)=>{
+   // Management Summary already has its own working toggle; preserve it.
+   if(section.querySelector('#toggle.summary-toggle')) return;
+   if(section.closest('details.dashboard-section-toggle')) return;
+   const summary=document.createElement('summary');
+   summary.className='dashboard-section-summary';
+   const heading=section.querySelector(':scope > h2, :scope > .issue-heading');
+   if(heading){
+     // Keep the full Issue Case Details heading row, including its INVESTIGATION CENTER label.
+     summary.appendChild(heading);
+   } else {
+     const fallback=document.createElement('span');fallback.textContent='Section '+(index+1);summary.appendChild(fallback);
+   }
+   const content=document.createElement('div');content.className='dashboard-section-content';
+   while(section.firstChild) content.appendChild(section.firstChild);
+   const details=document.createElement('details');
+   details.className=section.className+' dashboard-section-toggle';
+   for(const attr of [...section.attributes]) if(attr.name!=='class') details.setAttribute(attr.name,attr.value);
+   details.setAttribute('aria-label','Expandable dashboard section');
+   details.append(summary,content);
+   section.replaceWith(details);
+ });
+})();
+</script>
+</body></html>
